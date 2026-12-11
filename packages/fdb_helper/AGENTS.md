@@ -36,6 +36,7 @@ test/
   fdb_service_extensions_mixin_test.dart  # Tests for FdbServiceExtensionsMixin
   back_handler_test.dart                  # Tests for handleBack: matches a real back press (plain, nested, router)
   lifecycle_handler_test.dart             # Tests for handleLifecycle
+  route_read_test.dart                    # describe / wait --route read routes without registering dependencies
   version_test.dart                       # fdbHelperVersion == pubspec.yaml version
 ```
 
@@ -86,7 +87,7 @@ Logic reused across handlers belongs in the existing `src/` helpers:
 | File | What it provides |
 |------|-----------------|
 | `handler_utils.dart` | `errorResponse(String)` — standard error response |
-| `element_tree_finder.dart` | `findHittableElement`, `findGestureTarget` (element + point for selector gestures, or the error), `noMatchError`, `describeElementText`, `disabledTargetType`, `isWidgetDisabled`, `hasGestureCallbacks`, `findScrollTargetElement`, `findInteractiveElements`, `extractWidgetText` |
+| `element_tree_finder.dart` | `enclosingModalRoute` (`ModalRoute.of` without registering a dependency), `findHittableElement`, `findGestureTarget` (element + point for selector gestures, or the error), `noMatchError`, `describeElementText`, `disabledTargetType`, `isWidgetDisabled`, `hasGestureCallbacks`, `findScrollTargetElement`, `findInteractiveElements`, `extractWidgetText` |
 | `gesture_dispatcher.dart` | `dispatchTap`, `dispatchNativeTap`, `dispatchScroll` — all gesture dispatch helpers, including the Pigeon-bridged native tap path |
 | `hit_test_utils.dart` | `isElementHittable`, `findHittablePoint`, `tapCandidatePoints`, `visibleGlobalRect`, `hitTestAt` |
 | `text_input_simulator.dart` | `enterText` |
@@ -100,6 +101,13 @@ regardless of caller count — its purpose is to centralise the Flutter↔native
 gesture boundary, including the Pigeon-bridged `dispatchNativeTap`. Single-
 caller helpers there are acceptable when they belong to that boundary
 conceptually (e.g. native-tap fallback handling, platform detection).
+
+### Never register dependencies from a handler
+
+Handlers run outside build. Do not call `Xxx.of(element)` or
+`dependOnInheritedWidgetOfExactType` on elements found by walking the tree: it
+registers them as dependents and can break the app at the next route change.
+Read the route with `enclosingModalRoute`.
 
 ### No classes in handler files
 

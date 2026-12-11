@@ -101,7 +101,7 @@ String? _currentRouteName() {
   String? routeName;
 
   void visit(Element element) {
-    final route = ModalRoute.of(element);
+    final route = enclosingModalRoute(element);
     if (route != null && route.isCurrent && route.settings.name != null) {
       routeName = route.settings.name;
     }
