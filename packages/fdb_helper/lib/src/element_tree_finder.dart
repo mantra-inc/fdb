@@ -5,6 +5,25 @@ import 'package:flutter/rendering.dart';
 import 'hit_test_utils.dart';
 import 'widget_matcher.dart';
 
+/// The route [element] belongs to, like `ModalRoute.of`, but without making
+/// [element] depend on it.
+///
+/// `ModalRoute.of` is only safe while a widget builds. Called on arbitrary
+/// elements it makes them rebuild on every route change, and called on the
+/// `_ModalScopeStatus` element itself it makes that element its own dependent,
+/// which breaks framework assertions (`_dependents.isEmpty`, `wrong build
+/// scope`, `Duplicate GlobalKey`) at the next route change.
+ModalRoute<dynamic>? enclosingModalRoute(Element element) {
+  ModalRoute<dynamic>? route;
+  element.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    if (widget is! InheritedWidget || widget.runtimeType.toString() != '_ModalScopeStatus') return true;
+    route = (widget as dynamic).route as ModalRoute<dynamic>;
+    return false;
+  });
+  return route;
+}
+
 /// Returns metadata for all interactive/text/keyed elements in the widget tree.
 List<Map<String, dynamic>> findInteractiveElements() {
   final results = <Map<String, dynamic>>[];

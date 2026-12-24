@@ -100,7 +100,7 @@ Future<developer.ServiceExtensionResponse> handleDescribe(
       // entire subtree is off-screen from the user's perspective — even though
       // the render objects may report valid pixel coordinates — so we prune it.
       if (element is StatefulElement) {
-        final route = ModalRoute.of(element);
+        final route = enclosingModalRoute(element);
         if (route != null && route != activeRouteContext) {
           // We have crossed into a new route boundary.
           if (!route.isCurrent) {
